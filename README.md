@@ -55,6 +55,9 @@ dsh plugin --profile <profile> add github:elexstra/opencode-go-quota-pool
 dsh plugin --profile <profile> add github:elexstra/opencode-go-quota-pool#v0.2.0
 ```
 
+> 未实测：本机只确认了 `dsh plugin --profile <profile> --help` 会把参数转发给 pnpm，
+> 上述安装命令没有在本仓库上实际执行过。
+
 ### 方式二：本地 link
 
 1. 把本仓库放进 DSH 的插件目录（或发布为 npm 包）。
@@ -169,12 +172,14 @@ curl -X POST http://127.0.0.1:<webServer 端口>/plugins/opencode-go-pool/set \
 ## 兼容性
 
 - Node.js ≥ 23.8（第四条用量条要解 zstd 帧）。
-- DSH 0.2.2 / cordis 4.1.0：waterfall 的 `next()` 带一次性守卫，第二次调用抛
-  `next() called multiple times`；pi-ai 在失败前先 yield `usage`（重试会撞 `usage more than once`）。
+- DSH 侧只需要三项能力：`llm/stream` 的 waterfall 钩子、`credentials` 服务、`webServer` 服务；不锁定版本号。
+- `next()` 的一次性守卫：waterfall 的 `next()` 在第二次调用时抛 `next() called multiple times`；
+  pi-ai 在失败前先 yield `usage`（重试会撞 `usage more than once`）。
   所以插件**只切凭据、不重试**，重试交给 llm-retry。
 - 用量通道 1：`GET https://opencode.ai/zen/go/v1/usage`（Bearer key）。
   通道 2（回退）：`GET https://opencode.ai/console/api/go/status`（Cookie + `x-org-id`），
   响应 `access.meters.{fiveHour,week,month}` 的 `usedMicroCents` / `limitMicroCents`。
+  两条通道都按代码与公开文档实现；本机没有账号凭据，**线上响应未验证**。
 
 ## 安全
 
@@ -225,7 +230,7 @@ Configure `activeRef`, `slotRefs.a` / `slotRefs.b`, `cooldownMs`, `quotaDir`, `r
 and `quotaCacheTtl` in `cordis.patch.yml` (see the table above). Management routes:
 `GET /plugins/opencode-go-pool/status`, `POST .../switch`, `POST .../set`,
 `GET /api/quota/opencode-go`. Requires Node.js ≥ 23.8 and a DSH version with the
-`llm/stream` waterfall and credentials service.
+`llm/stream` waterfall, credentials and webServer services.
 
 ## License
 

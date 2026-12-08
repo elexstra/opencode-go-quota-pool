@@ -170,7 +170,7 @@ test('非 opencode-go 的失败直通，不切 key', async () => {
     assert.equal(credentials.store.OPENCODE_GO_API_KEY, 'key-a');
 });
 
-test('next() 只调用一次（0.2.2 的守卫）', async () => {
+test('next() 只调用一次', async () => {
     makeHome();
     const credentials = credentialsStore({ OPENCODE_GO_API_KEY: 'key-a', OPENCODE_GO_POOL_A: 'key-a', OPENCODE_GO_POOL_B: 'key-b' });
     const ctx = makeCtx(credentials);
